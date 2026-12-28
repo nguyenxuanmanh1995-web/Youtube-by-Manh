@@ -1,0 +1,36 @@
+name: An Nen Tang
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Sua MainActivity.java
+        run: |
+          python3 - <<'EOF'
+          p = 'app/src/main/java/org/schabi/newpipe/MainActivity.java'
+          s = open(p, encoding='utf-8').read()
+          old = 'for (final StreamingService s : NewPipe.getServices()) {\n'
+          new = old + ('            if (s.getServiceId() != 0) {\n'
+                       '                continue;\n'
+                       '            }\n')
+          if 's.getServiceId() != 0' in s:
+              print('Da sua roi')
+          else:
+              assert s.count(old) == 1, 'Khong tim thay doan can sua'
+              open(p, 'w', encoding='utf-8').write(s.replace(old, new))
+          EOF
+
+      - name: Luu thay doi
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git diff --quiet || git commit -am "An 4 nen tang"
+          git push
